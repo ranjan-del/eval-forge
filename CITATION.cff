@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or refer to Eval Forge, please cite it using the metadata below."
+title: "Eval Forge: a statistically credible evaluation and regression-diagnosis framework for AI systems"
+type: software
+authors:
+  - name: "Eval Forge contributors"
+repository-code: "https://github.com/ranjan-del/eval-forge"
+url: "https://github.com/ranjan-del/eval-forge"
+abstract: >-
+  Eval Forge is a research-stage framework design for reproducible,
+  version-aware evaluation of language models, RAG systems, AI agents and
+  AI workflows, with paired statistical comparison, regression verdicts and
+  failure attribution. No software has been released yet.
+keywords:
+  - evaluation
+  - regression testing
+  - large language models
+  - statistical comparison
+  - reproducibility

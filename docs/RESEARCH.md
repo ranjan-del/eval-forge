@@ -1,26 +1,59 @@
-# Research brief — Eval Forge
+# Research Plan
 
-## Problem
-Evaluation outcomes depend on task definitions, dataset versions, prompts, model revisions, tools, scoring code, and randomness. Without provenance and statistical analysis, teams can mistake noise for progress or hide regressions in slices.
+## Research Problem
 
-## Prior art
-Study HELM, EleutherAI lm-evaluation-harness, Inspect AI, OpenAI Evals patterns, and application-specific test suites. Do not rebuild every evaluator. The intended contribution is a portable experiment/provenance layer with paired statistical analysis and actionable regression policies. This should complement, not duplicate, RAG-specific evaluation in RagFabric.
+Evaluation outcomes depend on task definitions, dataset versions, prompts, model revisions, tools, scoring code and randomness. Without provenance and statistical analysis, teams can mistake noise for progress or miss regressions hidden in slices. In multi-stage systems, an end-to-end score does not show which component failed.
 
-## Questions and hypotheses
-Are apparent score changes robust under paired comparisons? Which slices regress while aggregate metrics improve? How sensitive are outcomes to prompt, sampling, tool, and evaluator versions? H1: paired sample-level comparisons are more informative than unrelated aggregate means; H2: intervals/effect sizes reduce false improvement claims; H3: slice analysis exposes hidden regressions.
+## Hypotheses
+
+These are hypotheses to be tested, not findings.
+
+| ID | Hypothesis | Test (see [ROADMAP.md](ROADMAP.md)) |
+|---|---|---|
+| H1 | Aggregate evaluation scores conceal important failure patterns. | Count comparisons where the aggregate improves while at least one pre-declared slice regresses with a supported interval. |
+| H2 | Versioned evaluation manifests improve reproducibility and regression analysis. | Reproduce runs from manifests alone; measure the share of metric differences explained by recorded field changes. |
+| H3 | Repeated and paired evaluation can distinguish some meaningful regressions from random output variation. | Simulated null and injected-effect studies; false regression and missed regression rates against a mean-threshold gate. |
+| H4 | Component-level evaluation can improve failure localisation in multi-stage workflows. | Injected-fault workflows; attribution accuracy with traces against end-to-end scoring alone. |
+| H5 | LLM judges require calibration and reliability testing before their scores are dependable evidence. | Judge-human agreement, position and verbosity bias on labelled sets; share of conclusions that change after calibration. |
+
+## Research Questions
+
+1. Are apparent score changes robust under paired comparison on identical samples?
+2. Which slices regress while aggregate metrics improve?
+3. How sensitive are outcomes to prompt, sampling, tool and evaluator versions?
+4. What sample sizes and repetition counts are needed to detect a given effect at a given error rate?
+5. How often does an LLM judge disagree with human labels, and is the disagreement biased by position or length?
 
 ## Method
-Freeze task/dataset versions; record model, prompt, tool, evaluator and seed; run baseline and candidate on matched cases; preserve per-sample outcomes; use paired bootstrap or suitable tests; report confidence intervals, effect sizes, sample sizes, and multiple-comparison caveats; predefine primary metrics and thresholds.
 
-## Metrics
-Exact match, accuracy, F1, pass rate, latency, cost, safety-policy outcomes, tool success, task completion, and rubric/judge scores. Version metric definitions. Do not combine incomparable metrics into an opaque composite score.
+Freeze task and dataset versions; record model, prompt, tool, evaluator and seed in the manifest; run baseline and candidate on matched cases; preserve per-sample outcomes; use paired bootstrap or another suitable paired test; report confidence intervals, effect sizes, sample sizes and multiple-comparison caveats; pre-declare primary metrics and thresholds. Full protocol: [EXPERIMENTAL_PROTOCOL.md](EXPERIMENTAL_PROTOCOL.md).
 
-## LLM-as-judge safeguards
-Use explicit rubrics, blinded ordering where possible, calibration against human-reviewed examples, agreement/disagreement analysis, and recorded judge prompt/model revisions. Judge scores are measurements with error, not ground truth.
+## LLM Judge Safeguards
+
+- Explicit rubrics.
+- Blinded and swapped ordering in pairwise comparisons.
+- Calibration against human-reviewed examples.
+- Agreement and disagreement analysis, including inter-rater agreement among humans.
+- Recorded judge prompt and judge model revision.
+- Judge scores treated as measurements with error, not ground truth.
+
+Zheng et al. (2023) documented position, verbosity and self-enhancement biases in LLM judges; Eval Forge plans to measure these per judge and domain rather than assume a published agreement rate transfers.
+
+## Statistical Grounding
+
+- Paired bootstrap resampling for comparing two systems on the same test set follows established practice in machine translation evaluation (Koehn, 2004).
+- Miller (2024) treats evaluation questions as drawn from a super-population and gives formulas for analysing differences between two models and for planning an evaluation experiment, with reporting recommendations that reduce statistical noise.
+
+## Research Gaps Requiring Investigation
+
+| Gap | Why it matters |
+|---|---|
+| Statistical features of DeepEval, Ragas, promptfoo, Phoenix, LangSmith and MLflow evaluation | Determines whether paired intervals and verdicts are genuinely missing or already provided |
+| Agent benchmarking frameworks | The directive lists them; none have been surveyed yet |
+| Interchange formats of existing engines' sample logs | Determines the cost of the first import adapter |
+| Practical sample sizes for typical regression suites | Determines whether most real suites will return inconclusive |
+| Judge calibration methods beyond agreement rates | Needed before Milestone 4 design is fixed |
 
 ## References
-- HELM: https://crfm.stanford.edu/helm/
-- lm-evaluation-harness: https://github.com/EleutherAI/lm-evaluation-harness
-- Inspect AI: https://github.com/UKGovernmentBEIS/inspect_ai
-- SciPy statistics: https://docs.scipy.org/doc/scipy/reference/stats.html
-- Hugging Face Evaluate: https://github.com/huggingface/evaluate
+
+See [RELATED_WORK.md](RELATED_WORK.md) for full citations and access dates.
